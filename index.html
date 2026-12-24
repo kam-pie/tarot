@@ -437,7 +437,7 @@ function suspense(){
 }
 function result(){
  var g=GENRES[state.genre],pos=positions();
- document.getElementById("resGenre").textContent=g.icon+" "+g.label+" "+(state.mode===1?"1枚引き":"3枚引き");
+ document.getElementById("resGenre").textContent=g.label+" "+(state.mode===1?"1枚引き":"3枚引き");
  document.getElementById("resTitle").textContent="鑑定結果が出ました";
  document.getElementById("resCards").innerHTML=state.picks.map(function(p,i){
   var c=CARDS[p.card];
