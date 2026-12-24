@@ -464,7 +464,15 @@ function result(){
   +state.picks.map(function(p,i){var c=CARDS[p.card];
     return pos[i]+"："+c.n+"（"+c.o+"・"+(p.rev?"逆位置":"正位置")+"）";}).join("\n")
   +"\n"+totalText;
- document.getElementById("shareLine").href="https://line.me/R/msg/text/?"+encodeURIComponent(share);
+ share+="\nhttps://miniapp.line.me/2013389318-R4eZtI0L";
+ var sl=document.getElementById("shareLine");
+ sl.href="https://line.me/R/msg/text/?"+encodeURIComponent(share);
+ sl.onclick=function(ev){
+   if(window.__liffReady&&window.liff&&liff.isInClient()&&liff.isApiAvailable("shareTargetPicker")){
+     ev.preventDefault();
+     liff.shareTargetPicker([{type:"text",text:share}]).catch(function(){});
+   }
+ };
  document.getElementById("shareCopy").onclick=function(){
    function done(){var t=document.getElementById("toast");t.classList.add("show");
      setTimeout(function(){t.classList.remove("show");},1800);}
@@ -480,6 +488,17 @@ function result(){
  cards.forEach(function(el,i){setTimeout(function(){el.classList.add("flip");},350+i*450);});
 }
 document.getElementById("again").addEventListener("click",function(){show("s-mode");});
+</script>
+<script>
+(function(){
+  if(!/Line\//.test(navigator.userAgent)&&location.search.indexOf("liff.state")===-1)return;
+  var sc=document.createElement("script");sc.src="liff.js";
+  sc.onload=function(){
+    if(!window.liff)return;
+    liff.init({liffId:"2013389318-R4eZtI0L"}).then(function(){window.__liffReady=true;}).catch(function(){});
+  };
+  document.head.appendChild(sc);
+})();
 </script>
 </body>
 </html>
