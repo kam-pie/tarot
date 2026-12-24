@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>タロット占い</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#2b1230;--pink:#ff5d8f;--yellow:#ffd23f;--teal:#17bebb;--purple:#6c3fd4;--paper:#fff6ec}
+html,body{margin:0;height:100%}
+body{font-family:"M PLUS Rounded 1c",sans-serif;color:var(--ink);background:#ff8fab;
+ background-image:radial-gradient(#ffffff55 2.2px,transparent 2.6px),radial-gradient(#ffd23f66 2.2px,transparent 2.6px);
+ background-size:34px 34px,34px 34px;background-position:0 0,17px 17px;overflow:hidden}
+body.scroll{overflow:auto}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:14px 18px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.scroll #app{height:auto;min-height:100dvh}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+h1.logo{font-size:clamp(38px,11vw,54px);font-weight:800;margin:6vh 0 2px;text-align:center;letter-spacing:.02em;color:#fff;
+ text-shadow:3px 3px 0 var(--purple),6px 6px 0 #2b123055;transform:rotate(-2deg)}
+.logo-sub{text-align:center;font-family:"Shippori Mincho",serif;font-weight:800;color:#fff;font-size:15px;letter-spacing:.35em;margin:8px 0 0;text-shadow:1px 1px 0 #0003}
+.hero-art{display:flex;justify-content:center;gap:10px;margin:4vh 0 3vh}
+.hero-art .mini{width:26%;aspect-ratio:5/8;border-radius:14px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 0 #2b123033}
+.hero-art .mini:nth-child(1){transform:rotate(-8deg) translateY(10px)}
+.hero-art .mini:nth-child(3){transform:rotate(8deg) translateY(10px)}
+.big-q{text-align:center;font-size:clamp(24px,7vw,32px);font-weight:800;color:#fff;text-shadow:2px 2px 0 var(--purple);margin:2vh 0 18px}
+.choices{display:flex;gap:14px;flex:1;min-height:0;padding-bottom:2vh}
+.choice{flex:1;border:4px solid var(--ink);border-radius:26px;background:var(--paper);cursor:pointer;font-family:inherit;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 8px;
+ box-shadow:0 8px 0 var(--ink);transition:transform .15s,opacity .2s;color:var(--ink)}
+.choice:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+.choice.dim{opacity:.35;transform:scale(.95)}
+.choice .t{font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:1.25;text-align:center}
+.choice .s{font-size:13px;font-weight:700;color:#8a6d8f;text-align:center;line-height:1.5}
+.choice .faces{display:flex;gap:5px}
+.face{width:34px;aspect-ratio:5/8;border-radius:7px;border:3px solid var(--ink);background:repeating-linear-gradient(45deg,var(--purple) 0 6px,#7d55e0 6px 12px);
+ display:flex;align-items:center;justify-content:center;color:var(--yellow);font-size:15px;font-weight:800}
+.genres{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;padding-bottom:2vh;min-height:0}
+.genre{border:4px solid var(--ink);border-radius:26px;cursor:pointer;font-family:inherit;color:#fff;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 0 var(--ink);transition:.15s;padding:12px}
+.genre:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+.genre.dim{opacity:.35;transform:scale(.95)}
+.genre .icon{font-size:44px;line-height:1;filter:drop-shadow(2px 3px 0 #0003)}
+.genre .t{font-size:26px;font-weight:800;text-shadow:2px 2px 0 #0003}
+.genre .s{font-size:12px;font-weight:700;opacity:.92}
+.back{align-self:flex-start;border:3px solid var(--ink);background:#fff;border-radius:999px;width:44px;height:44px;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+/* pick screen */
+.slots{display:flex;gap:12px;justify-content:center;margin:6px 0 12px}
+.slot{width:min(26vw,118px);text-align:center}
+.slot .box{aspect-ratio:5/8;border:4px dashed #ffffffcc;border-radius:16px;display:flex;align-items:center;justify-content:center;
+ color:#fff;font-size:26px;font-weight:800;background:#ffffff22;transition:.25s}
+.slot.now .box{border-style:solid;border-color:var(--yellow);background:#ffd23f33;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.slot.filled .box{border-style:solid;border-color:var(--ink);background:repeating-linear-gradient(45deg,var(--purple) 0 8px,#7d55e0 8px 16px);color:var(--yellow);box-shadow:0 6px 0 #2b123055}
+.slot .lab{margin-top:6px;font-weight:800;color:#fff;font-size:16px;text-shadow:2px 2px 0 var(--purple)}
+.slot.now .lab{color:var(--yellow)}
+.pick-q{text-align:center;color:#fff;font-weight:800;font-size:clamp(19px,5.5vw,24px);margin:2px 0 12px;text-shadow:2px 2px 0 var(--purple)}
+.pick-q b{color:var(--yellow)}
+.deck{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;flex:1;align-content:center;padding-bottom:1vh;min-height:0}
+.dcard{aspect-ratio:5/8;border:3px solid var(--ink);border-radius:10px;cursor:pointer;padding:0;position:relative;
+ background:repeating-linear-gradient(45deg,var(--purple) 0 7px,#7d55e0 7px 14px);box-shadow:0 4px 0 #2b123066;transition:.18s;
+ display:flex;align-items:center;justify-content:center;color:var(--yellow);font-size:clamp(15px,4.5vw,20px);font-weight:800}
+.dcard:nth-child(odd){transform:rotate(-2deg)} .dcard:nth-child(even){transform:rotate(2deg)}
+.dcard:hover{transform:translateY(-5px) rotate(0)}
+.dcard.picked{opacity:0;transform:scale(.4) rotate(20deg);pointer-events:none}
+/* suspense */
+.suspense{align-items:center;justify-content:center;text-align:center;gap:8px}
+.sus-cards{display:flex;gap:14px;justify-content:center;margin-bottom:26px}
+.sus-card{width:min(27vw,120px);aspect-ratio:5/8;border:4px solid var(--ink);border-radius:16px;color:var(--yellow);
+ background:repeating-linear-gradient(45deg,var(--purple) 0 8px,#7d55e0 8px 16px);display:flex;align-items:center;justify-content:center;
+ font-size:34px;font-weight:800;box-shadow:0 10px 0 #2b123044;animation:wiggle .5s infinite alternate ease-in-out}
+.sus-card:nth-child(2){animation-delay:.15s}.sus-card:nth-child(3){animation-delay:.3s}
+@keyframes wiggle{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-12px)}}
+.sus-text{color:#fff;font-size:clamp(20px,6vw,26px);font-weight:800;text-shadow:2px 2px 0 var(--purple);min-height:1.6em}
+.poof{font-size:30px;letter-spacing:14px;animation:poof 1s infinite alternate}
+@keyframes poof{from{opacity:.4;transform:scale(.9)}to{opacity:1;transform:scale(1.15)}}
+/* result */
+.result-head{text-align:center;color:#fff;margin:8px 0 4px}
+.result-head .g{font-family:"Shippori Mincho",serif;letter-spacing:.3em;font-weight:800;font-size:14px;color:#fff;text-shadow:1.5px 1.5px 0 var(--purple)}
+.result-head h2{margin:4px 0;font-size:clamp(26px,7.5vw,34px);font-weight:800;text-shadow:3px 3px 0 var(--purple)}
+.cards-row{display:flex;gap:12px;justify-content:center;margin:16px 0 6px}
+.rcard{flex:1;max-width:150px;text-align:center;perspective:700px}
+.rcard .inner{position:relative;aspect-ratio:5/8;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.4,1)}
+.rcard.flip .inner{transform:rotateY(180deg)}
+.rcard .side{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;overflow:hidden;border:4px solid var(--ink);box-shadow:0 8px 0 #2b123044}
+.rcard .backside{background:repeating-linear-gradient(45deg,var(--purple) 0 8px,#7d55e0 8px 16px);color:var(--yellow);
+ display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800}
+.rcard .front{transform:rotateY(180deg);background:#fff}
+.rcard .front svg{width:100%;height:100%;display:block}
+.rcard.rev .front svg{transform:rotate(180deg)}
+.rcard .pos{margin-top:10px;font-weight:800;color:#fff;text-shadow:2px 2px 0 var(--purple);font-size:15px}
+.rcard .nm{font-weight:800;font-size:clamp(12px,3.6vw,17px);white-space:nowrap;margin:2px -8px 0;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:3px 2px;box-shadow:0 3px 0 var(--ink)}
+.rcard .ori{font-size:11px;font-weight:700;color:#fff;margin-top:6px;text-shadow:1px 1px 0 #0004}
+.reading{background:var(--paper);border:4px solid var(--ink);border-radius:24px;padding:18px 20px;margin:16px 0;box-shadow:0 8px 0 var(--ink)}
+.reading h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.reading h3 .tag{display:inline-block;background:var(--yellow);border:2.5px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:12px;vertical-align:2px;margin-right:8px}
+.reading .kw{color:var(--pink);font-weight:800;font-size:13px;margin-bottom:8px}
+.reading p{margin:0 0 8px;line-height:1.85;font-size:15.5px;font-weight:500}
+.reading .adv{background:#ffe3ee;border:2.5px dashed var(--pink);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14.5px;line-height:1.7}
+.total{background:var(--purple);color:#fff;border:4px solid var(--ink);border-radius:24px;padding:18px 20px;margin:16px 0;box-shadow:0 8px 0 var(--ink)}
+.total h3{margin:0 0 8px;font-size:19px}
+.total p{margin:0;line-height:1.85;font-size:15.5px;font-weight:500}
+.reading .joke{background:#fff3c4;border:2.5px dashed #f4a259;border-radius:14px;padding:9px 14px;font-weight:800;font-size:14px;line-height:1.6;margin:0 0 10px}
+.lucky{background:linear-gradient(135deg,#ffe3f1,#e6dcff 55%,#d3f6ea);border:4px solid var(--ink);border-radius:24px;padding:18px 16px 14px;margin:16px 0;box-shadow:0 8px 0 var(--ink);text-align:center}
+.lucky h3{margin:0 0 2px;font-size:19px;font-weight:800}
+.lucky .sub{font-size:12.5px;font-weight:700;color:#8a6d8f;margin-bottom:10px}
+.lucky-items{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+.lucky-item{flex:1;max-width:170px}
+.lucky-item svg{width:min(30vw,118px);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 6px 0 #2b123022);animation:bob 1.6s infinite alternate ease-in-out}
+.lucky-item:nth-child(2) svg{animation-delay:.3s}.lucky-item:nth-child(3) svg{animation-delay:.6s}
+@keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-7px) rotate(2deg)}}
+.lucky-item .pos-tag{display:inline-block;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:0 10px;font-size:11.5px;font-weight:800;margin:6px 0 4px}
+.lucky-item .item-name{font-weight:800;font-size:14.5px;line-height:1.45}
+.actions{display:flex;gap:12px;margin:20px 0 8px}
+.act{flex:1;border:4px solid var(--ink);border-radius:999px;padding:15px 6px;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 var(--ink);transition:.15s;text-decoration:none;text-align:center;color:var(--ink)}
+.act:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.act.line{background:#06c755;color:#fff}
+.act.copy{background:#fff}
+.again{width:100%;background:var(--yellow);margin-bottom:26px}
+.toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);
+ background:var(--ink);color:#fff;font-weight:800;padding:13px 24px;border-radius:999px;transition:.3s;z-index:9;opacity:0}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 引き方 -->
+  <section class="screen on" id="s-mode">
+    <h1 class="logo">下ネタ<br>タロット</h1>
+    <p class="logo-sub">うんちも運も、ついてる</p>
+    <div class="hero-art" id="heroArt"></div>
+    <div class="choices">
+      <button class="choice" data-mode="1">
+        <span class="faces"><span class="face">?</span></span>
+        <span class="t">1枚引き</span><span class="s">今日の運勢を<br>ぷすっと占う</span>
+      </button>
+      <button class="choice" data-mode="3">
+        <span class="faces"><span class="face">?</span><span class="face">?</span><span class="face">?</span></span>
+        <span class="t">3枚引き</span><span class="s">現状・障害・未来を<br>おしりまで占う</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ジャンル -->
+  <section class="screen" id="s-genre">
+    <button class="back" data-back="s-mode" aria-label="戻る">‹</button>
+    <div class="big-q">何を占う？</div>
+    <div class="genres">
+      <button class="genre" data-genre="work" style="background:#17bebb"><span class="icon">💼</span><span class="t">仕事</span><span class="s">上司のおしり事情も</span></button>
+      <button class="genre" data-genre="love" style="background:#ff5d8f"><span class="icon">💘</span><span class="t">恋愛</span><span class="s">あの人のドキドキも</span></button>
+      <button class="genre" data-genre="money" style="background:#f4a259"><span class="icon">💰</span><span class="t">金運</span><span class="s">お金も流れる、うんちも流れる</span></button>
+      <button class="genre" data-genre="all" style="background:#6c3fd4"><span class="icon">🔮</span><span class="t">総合運</span><span class="s">頭からおしりまで全部</span></button>
+    </div>
+  </section>
+
+  <!-- カード選択 -->
+  <section class="screen" id="s-pick">
+    <button class="back" data-back="s-genre" aria-label="戻る">‹</button>
+    <div class="slots" id="slots"></div>
+    <div class="pick-q" id="pickQ"></div>
+    <div class="deck" id="deck"></div>
+  </section>
+
+  <!-- 演出 -->
+  <section class="screen suspense" id="s-sus">
+    <div class="sus-cards" id="susCards"></div>
+    <div class="poof">💨 💨 💨</div>
+    <div class="sus-text" id="susText"></div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen" id="s-result">
+    <div class="result-head"><div class="g" id="resGenre"></div><h2 id="resTitle"></h2></div>
+    <div class="cards-row" id="resCards"></div>
+    <div id="resReadings"></div>
+    <div class="total" id="resTotal"></div>
+    <div class="lucky" id="resLucky"></div>
+    <div class="actions">
+      <a class="act line" id="shareLine" target="_blank" rel="noopener">LINEで送る</a>
+      <button class="act copy" id="shareCopy">結果をコピー</button>
+    </div>
+    <button class="act again" id="again">もう一回占う</button>
+  </section>
+</div>
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+"use strict";
+/* ===== カードデータ（大アルカナ22枚・下ネタ名／意味は本物） =====
+   up/rev: 鑑定文（短文・下ネタ混じり） adv: アドバイス kw: キーワード */
+var CARDS=[
+{n:"おバカさん",o:"愚者",m:"swirl",c:["#ffd23f","#ff5d8f","#17bebb"],kw:"自由・はじまり・無鉄砲",
+ up:["何も考えずに一歩を踏み出す時です。","おバカに見えて、その軽さが正解です。","崖の手前で笑える人だけが、新しい景色を見ます。"],
+ rev:["勢いだけで突っ込むと、うんちを踏みます。","準備不足のまま進むのは、少し危ないです。","一度止まって、足元を確かめてください。"],
+ adv:"今日は計画より直感。ただし財布と鍵だけは忘れずに。"},
+{n:"イタズラ魔法使い",o:"魔術師",m:"wand",c:["#17bebb","#ffd23f","#ff5d8f"],kw:"才能・実行力・スタート",
+ up:["必要な道具は、もう全部そろっています。","あとは魔法の棒を振るだけです。","あなたの手際の良さが、周りを驚かせます。"],
+ rev:["口先だけの魔法は、すぐバレます。","小手先のごまかしは、おならより先に広まります。","本当の実力を、静かに磨く時です。"],
+ adv:"思いついたら今日のうちに手を動かす。それが魔法です。"},
+{n:"ひみつのお姉さん",o:"女教皇",m:"moon",c:["#6c3fd4","#ffd6e8","#ffd23f"],kw:"直感・静けさ・秘密",
+ up:["答えは、静かな場所に隠れています。","騒がずに待つと、直感がささやきます。","お姉さんは全部知っています。でも言いません。"],
+ rev:["考えすぎて、頭の中が便秘状態です。","人の顔色ばかり見ると、自分が見えなくなります。","一度、情報を遮断して休んでください。"],
+ adv:"迷ったら一晩寝かせる。夢の中にヒントが出ます。"},
+{n:"おっぱい女王",o:"女帝",m:"cheeks",c:["#ff8fab","#fff0f5","#f4a259"],kw:"豊かさ・愛情・実り",
+ up:["豊かさが、たっぷり実る時期です。","甘え上手な人ほど、得をします。","愛もお金も、受け取る器が大きいほど入ります。"],
+ rev:["甘やかしすぎて、だらけた空気になっています。","欲張ると、せっかくの実りが腐ります。","身の回りを整えると、運も整います。"],
+ adv:"美味しいものを食べて、自分を甘やかす日です。"},
+{n:"おしり大王",o:"皇帝",m:"crown",c:["#f4a259","#6c3fd4","#ffd23f"],kw:"安定・責任・リーダー",
+ up:["どっしり座って、全体を仕切る時です。","あなたの決断が、周りの安心になります。","おしりの重さは、信頼の重さです。"],
+ rev:["頑固すぎて、誰も近寄れなくなっています。","支配しようとすると、反発を招きます。","少しだけ、椅子を譲ってみてください。"],
+ adv:"ルールを決めるなら今日。ただし押しつけは禁止です。"},
+{n:"おなら説教師",o:"教皇",m:"cloud",c:["#fff0f5","#6c3fd4","#17bebb"],kw:"教え・信頼・常識",
+ up:["目上の人の言葉に、ヒントがあります。","真面目な助言ほど、後で効いてきます。","おならみたいに軽い一言が、場を救います。"],
+ rev:["古い常識に、縛られすぎています。","「みんなそうしてる」は、理由になりません。","自分の頭で考える勇気が必要です。"],
+ adv:"尊敬する人に、素直に相談してみてください。"},
+{n:"ラブラブ",o:"恋人",m:"heart",c:["#ff5d8f","#ffd23f","#fff0f5"],kw:"選択・愛・ときめき",
+ up:["心がときめく方を選んで正解です。","大切な人との距離が、ぐっと縮まります。","理屈より、胸のドキドキを信じてください。"],
+ rev:["優柔不断で、チャンスを逃しそうです。","誘惑に流されると、後で後悔します。","本当に大事なものを、一つに絞る時です。"],
+ adv:"好きなものは好きと言う。今日はそれが吉です。"},
+{n:"暴走おしりカー",o:"戦車",m:"wheel",c:["#17bebb","#ff5d8f","#ffd23f"],kw:"前進・勝利・勢い",
+ up:["勢いに乗って、一気に前へ進めます。","ライバルがいても、勝てる流れです。","おしりに火がついた今が、走り時です。"],
+ rev:["暴走しすぎて、方向がずれています。","焦ると事故ります。少し速度を落として。","勝ちにこだわりすぎると、大事なものを失います。"],
+ adv:"目標を一つ決めて、脇目も振らずに進んでください。"},
+{n:"ぎゅっとハグ力",o:"力",m:"heart2",c:["#ffd23f","#f4a259","#ff5d8f"],kw:"忍耐・優しさ・本当の強さ",
+ up:["力ずくより、優しさが勝つ時です。","面倒な相手も、包み込むと味方になります。","ぎゅっと抱きしめる勇気が、流れを変えます。"],
+ rev:["我慢しすぎて、爆発寸前です。","無理な笑顔は、おならより苦しいです。","弱音を吐くのも、立派な強さです。"],
+ adv:"今日は怒らない。それだけで運が味方します。"},
+{n:"トイレの仙人",o:"隠者",m:"lantern",c:["#2b6cb0","#ffd23f","#fff0f5"],kw:"内省・探求・一人の時間",
+ up:["一人の時間が、答えを連れてきます。","トイレで考え事をするように、静かに向き合って。","探していたものは、自分の内側にあります。"],
+ rev:["引きこもりすぎて、世界とずれてきました。","考え込むほど、出口が見えなくなります。","誰かと話すと、霧が晴れます。"],
+ adv:"スマホを置いて、30分だけ一人になってください。"},
+{n:"まわるうんち",o:"運命の輪",m:"wheel2",c:["#6c3fd4","#ffd23f","#ff5d8f"],kw:"転機・流れ・チャンス",
+ up:["運命の輪が、良い方へ回り始めました。","偶然の出会いが、大きなきっかけになります。","流れに乗れば、うんちも金色に見えます。"],
+ rev:["タイミングが、少しだけずれています。","無理に回そうとすると、空回りします。","今は流れが変わるのを待つ時です。"],
+ adv:"来た話は、まず乗ってみる。断るのは後でできます。"},
+{n:"おしり裁判官",o:"正義",m:"scales",c:["#fff0f5","#17bebb","#6c3fd4"],kw:"公平・判断・因果",
+ up:["正しい判断が、きちんと報われます。","契約や約束ごとは、今が決め時です。","おしりを叩かれる前に、自分を正せます。"],
+ rev:["不公平な扱いに、モヤモヤしています。","言い訳が増えると、信用が減ります。","一度、自分の非も認めてみてください。"],
+ adv:"白黒つけたい話は、今日のうちに片づけましょう。"},
+{n:"逆さまおしり",o:"吊るされた男",m:"hang",c:["#17bebb","#fff0f5","#f4a259"],kw:"忍耐・視点の転換・試練",
+ up:["今は耐える時。でも無駄ではありません。","逆さまに見ることで、新しい答えが見えます。","この我慢が、後で大きな実りになります。"],
+ rev:["我慢のしすぎで、心が固まっています。","報われない努力は、見直す時期です。","一度降りて、休む勇気を持ってください。"],
+ adv:"動けない時は、見方を変える。それが今日の仕事です。"},
+{n:"流れるうんち",o:"死神",m:"drop",c:["#2b1230","#17bebb","#ffd23f"],kw:"終わり・再生・手放す",
+ up:["何かが終わり、新しい何かが始まります。","流すものは、思いきって流してください。","手放した分だけ、新しい運が入ります。"],
+ rev:["終わったものに、しがみついています。","変化を怖がると、流れが滞ります。","未練は水に流すのが一番です。"],
+ adv:"使っていないものを一つ捨てる。それが開運です。"},
+{n:"まぜまぜ職人",o:"節制",m:"cups",c:["#a8e6cf","#ff8fab","#6c3fd4"],kw:"調和・バランス・調整",
+ up:["ちょうどいい加減が、見つかる時です。","違うもの同士を混ぜると、新しい味になります。","無理のないペースが、一番長く続きます。"],
+ rev:["バランスが崩れて、疲れがたまっています。","やりすぎか、やらなさすぎか。極端です。","生活リズムを、少しだけ整えてください。"],
+ adv:"今日は腹八分目。仕事も食事も、ほどほどが吉です。"},
+{n:"エロい誘惑",o:"悪魔",m:"horns",c:["#6c3fd4","#ff5d8f","#2b1230"],kw:"欲望・執着・誘惑",
+ up:["甘い誘惑が、すぐそばにあります。","欲望そのものは悪くありません。溺れるのが問題です。","ドキドキする話ほど、一晩考えてください。"],
+ rev:["悪い習慣から、抜け出せる兆しです。","執着を手放すと、心が軽くなります。","誘惑に勝てた自分を、褒めてあげてください。"],
+ adv:"「今だけ」の誘いには、まず深呼吸で答えましょう。"},
+{n:"うんちタワー",o:"塔",m:"tower",c:["#f4a259","#6c3fd4","#ffd23f"],kw:"崩壊・衝撃・立て直し",
+ up:["積み上げたものが、崩れるかもしれません。","でも崩れた後は、土台から作り直せます。","うんちタワーは倒れても、また積めます。"],
+ rev:["小さな崩れを、見て見ぬふりしています。","先延ばしにすると、被害が大きくなります。","今のうちに、直せるところを直してください。"],
+ adv:"壊れたらチャンス。古いやり方を捨てる日です。"},
+{n:"きらきらおなら星",o:"星",m:"star",c:["#2b6cb0","#ffd23f","#ff8fab"],kw:"希望・願い・癒し",
+ up:["希望の光が、はっきり見えています。","願いごとが、少しずつ叶う流れです。","おならみたいに軽く、夢を口に出してみて。"],
+ rev:["自信をなくして、星が見えなくなっています。","理想と現実の差に、落ち込んでいる時です。","小さな成功を、数えてみてください。"],
+ adv:"願いを紙に書く。今日はそれが一番効きます。"},
+{n:"まんまるおしり月",o:"月",m:"moon2",c:["#6c3fd4","#ffd6e8","#17bebb"],kw:"不安・幻想・直感",
+ up:["何となく不安なのは、気のせいかもしれません。","見えない部分に、答えが隠れています。","まんまるおしりみたいに、物事は丸く収まります。"],
+ rev:["霧が晴れて、真実が見えてきます。","思い込みが解けて、ほっとできる時です。","不安の正体は、思ったより小さいものです。"],
+ adv:"夜に決断しない。朝の自分に任せてください。"},
+{n:"ぷりぷり太陽",o:"太陽",m:"sun",c:["#ffd23f","#ff8fab","#f4a259"],kw:"成功・元気・祝福",
+ up:["絶好調です。何をやっても光ります。","あなたの明るさが、周りを元気にします。","ぷりぷりした自信で、堂々と進んでください。"],
+ rev:["元気の空回りで、少し疲れています。","無理に明るく振る舞わなくて大丈夫です。","休めば、また太陽は昇ります。"],
+ adv:"外に出て日光を浴びる。それだけで運気アップです。"},
+{n:"目覚めのおなら",o:"審判",m:"trumpet",c:["#fff0f5","#f4a259","#6c3fd4"],kw:"復活・再挑戦・知らせ",
+ up:["一度諦めたことに、再挑戦の時です。","良い知らせが、届く兆しがあります。","目覚めのおならみたいに、景気よく再出発です。"],
+ rev:["過去の失敗が、足を引っ張っています。","自分を責めすぎると、前に進めません。","反省は一度で十分です。次へ行きましょう。"],
+ adv:"昔の連絡先に、一通送ってみるのも手です。"},
+{n:"完全体おしり",o:"世界",m:"globe",c:["#17bebb","#ffd23f","#ff5d8f"],kw:"完成・達成・大団円",
+ up:["物事が、きれいに完成する時です。","努力が実って、大きな満足が得られます。","完全体おしりのように、全部が丸く収まります。"],
+ rev:["あと一歩のところで、足踏みしています。","仕上げを急ぐと、粗が出ます。","最後の確認を、丁寧にやってください。"],
+ adv:"完成したら、ちゃんと自分を祝ってください。"}
+];
+var GENRES={work:{label:"仕事運",icon:"💼",
+  lens:["仕事の場面では、こう出ています。会議中のおならくらい、正直な結果です。","仕事でぶつかる壁は、これです。おしりで押しても開きません。","仕事の未来は、こう開けます。ぷりっと一歩、前へ。"],
+  total:"仕事運は、笑える余裕がある人ほど強くなります。緊張したら、おしりをぎゅっと締めて深呼吸。"},
+ love:{label:"恋愛運",icon:"💘",
+  lens:["恋愛の場面では、こう出ています。胸もおしりも、ぷりぷりときめいています。","恋愛でぶつかる壁は、これです。照れておならが出る前に、素直に。","恋愛の未来は、こう開けます。ラブラブの予感です。"],
+  total:"恋愛運は、素直な人ほど味方につきます。好きな人の前でおならが出たら、それは心が開いた証拠です。"},
+ money:{label:"金運",icon:"💰",
+  lens:["お金の場面では、こう出ています。お金もうんちも、出すとスッキリします。","お金でぶつかる壁は、これです。便秘みたいに溜め込むと苦しくなります。","お金の未来は、こう開けます。金色のうんち級のチャンスです。"],
+  total:"金運は、笑って使える人のところに集まります。金運（うんこ運）も上々です。"},
+ all:{label:"総合運",icon:"🔮",
+  lens:["今のあなたは、こういう状態です。おしりの調子が、運の調子です。","今の壁は、これです。おならで吹き飛ばすくらいの気持ちで。","この先の流れは、こうなります。ぷすっと軽やかに進みます。"],
+  total:"総合運は、肩の力を抜いた人ほど上がります。おしりの力も、ほどほどに抜いてください。"}};
+var POS1=["今日の一枚"],POS3=["現状","障害","未来"];
+var SUS=["うんちの神様に聞いてます…","おしりの声を聞いてます…","ぷすっ…と運命が動きました","カードが照れて、ぷりぷりしてます…","おならの風向きを確認中…","もうすぐ出ます…いろんな意味で"];
+
+/* ===== 抽象ポップアート風SVG ===== */
+function motif(m,c){
+ var a=c[1],b=c[2],ink="#2b1230";
+ function butt(cx,cy,r,fill){
+  return '<circle cx="'+(cx-r*0.55)+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'" stroke="'+ink+'" stroke-width="3"/>'
+  +'<circle cx="'+(cx+r*0.55)+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'" stroke="'+ink+'" stroke-width="3"/>'
+  +'<path d="M'+cx+' '+(cy-r*0.8)+' Q'+(cx-3)+' '+cy+' '+cx+' '+(cy+r*0.8)+'" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/>'
+  +'<circle cx="'+(cx-r*0.8)+'" cy="'+(cy-r*0.2)+'" r="'+(r*0.2)+'" fill="#ff8fab" opacity=".9"/>'
+  +'<circle cx="'+(cx+r*0.8)+'" cy="'+(cy-r*0.2)+'" r="'+(r*0.2)+'" fill="#ff8fab" opacity=".9"/>';}
+ function poop(cx,cy,sc,fill){
+  return '<g transform="translate('+cx+','+cy+') scale('+sc+')">'
+  +'<path d="M0 27 Q-31 27 -27 12 Q-23 0 0 0 Q25 0 27 12 Q29 27 0 27Z" fill="'+fill+'" stroke="'+ink+'" stroke-width="3"/>'
+  +'<path d="M0 4 Q-19 4 -16 -7 Q-13 -17 1 -16 Q16 -15 15 -5 Q14 4 0 4Z" fill="'+fill+'" stroke="'+ink+'" stroke-width="3"/>'
+  +'<path d="M2 -14 Q-5 -25 5 -32 Q13 -24 7 -15Z" fill="'+fill+'" stroke="'+ink+'" stroke-width="3"/>'
+  +'<circle cx="-7" cy="12" r="2.6" fill="'+ink+'"/><circle cx="8" cy="12" r="2.6" fill="'+ink+'"/>'
+  +'<path d="M-5 19 Q1 23 7 19" fill="none" stroke="'+ink+'" stroke-width="2.6" stroke-linecap="round"/></g>';}
+ function fart(x,y,sc,col){
+  return '<g transform="translate('+x+','+y+') scale('+sc+')" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round">'
+  +'<path d="M0 0 q15-11 26 0 q-11 9-22 2"/><path d="M-4 15 q17-9 30 2"/><path d="M2 29 q13-7 24 0"/></g>';}
+ function spark(x,y,col){return '<path d="M'+x+' '+(y-8)+' L'+(x+2.5)+' '+(y-2.5)+' L'+(x+8)+' '+y+' L'+(x+2.5)+' '+(y+2.5)+' L'+x+' '+(y+8)+' L'+(x-2.5)+' '+(y+2.5)+' L'+(x-8)+' '+y+' L'+(x-2.5)+' '+(y-2.5)+'Z" fill="'+col+'"/>';}
+ var s={
+ swirl:poop(46,52,1.15,a)+fart(62,22,.8,b)+spark(18,24,b),
+ wand:'<path d="M24 86 L62 40" stroke="'+ink+'" stroke-width="7" stroke-linecap="round"/>'+poop(70,34,.72,a)+spark(26,26,b)+spark(88,62,b)+fart(14,52,.6,b),
+ moon:'<path d="M66 14 A38 38 0 1 0 66 86 A29 29 0 1 1 66 14Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/>'+butt(60,58,15,b)+spark(78,28,b),
+ cheeks:butt(50,56,27,a)+'<path d="M50 22 l-13-9 q-3 12 6 15Z M50 22 l13-9 q3 12-6 15Z" fill="'+b+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="24" r="5" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/>',
+ crown:butt(50,62,25,a)+'<path d="M26 38 L31 14 L44 28 L50 10 L56 28 L69 14 L74 38Z" fill="'+b+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="38" width="48" height="8" rx="4" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/>',
+ cloud:'<path d="M34 62 a15 15 0 1 1 7-29 a18 18 0 0 1 32 5 a13 13 0 1 1 4 24Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/>'+butt(38,80,11,b)+fart(58,72,.75,b),
+ heart:'<path d="M50 84 C16 60 24 26 42 26 C48 26 50 33 50 38 C50 33 52 26 58 26 C76 26 84 60 50 84Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/><path d="M50 40 Q46 58 50 76" fill="none" stroke="'+ink+'" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="46" r="5" fill="'+b+'"/><circle cx="64" cy="46" r="5" fill="'+b+'"/>',
+ heart2:butt(34,50,19,a)+butt(68,62,15,b)+'<path d="M50 24 c-4-7-16-4-16 4 c0 7 9 11 16 16 c7-5 16-9 16-16 c0-8-12-11-16-4Z" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/>',
+ wheel:butt(46,40,22,a)+'<circle cx="30" cy="76" r="13" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/><circle cx="66" cy="76" r="13" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/><circle cx="30" cy="76" r="4" fill="'+ink+'"/><circle cx="66" cy="76" r="4" fill="'+ink+'"/>'+fart(6,34,.65,b),
+ lantern:'<path d="M50 6v16" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/><rect x="32" y="22" width="36" height="48" rx="12" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/>'+poop(50,50,.62,b)+'<path d="M36 84h28" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/>'+spark(82,30,b),
+ wheel2:'<circle cx="50" cy="50" r="34" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/><path d="M50 50 m-20 0 a20 20 0 1 1 20 20 a13 13 0 1 0-13-13 a6.5 6.5 0 1 1 6.5 6.5" fill="none" stroke="'+b+'" stroke-width="5" stroke-linecap="round"/>'+poop(50,44,.5,b),
+ scales:'<path d="M50 14v62M28 88h44" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/><path d="M20 28h60" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/><path d="M20 28 L8 52 a13 8 0 0 0 24 0Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/><path d="M80 28 L68 52 a13 8 0 0 0 24 0Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/>'+poop(20,40,.42,b)+butt(80,44,8,b)+'<circle cx="50" cy="14" r="6" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/>',
+ hang:'<path d="M16 16h68" stroke="'+ink+'" stroke-width="6" stroke-linecap="round"/><path d="M50 16v20" stroke="'+ink+'" stroke-width="5"/><g transform="rotate(180 50 58)">'+butt(50,58,23,a)+'</g>'+fart(66,78,.6,b),
+ drop:'<path d="M22 34 h56 l-6 34 a10 10 0 0 1-10 8 H38 a10 10 0 0 1-10-8Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/><path d="M34 84h32" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>'+poop(50,48,.66,b)+'<path d="M28 22 q6-8 12 0 M60 22 q6-8 12 0" fill="none" stroke="'+b+'" stroke-width="4" stroke-linecap="round"/>',
+ cups:'<path d="M24 28 h22 l-3 34 a9 9 0 0 1-16 0Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/><path d="M54 28 h22 l-3 34 a9 9 0 0 1-16 0Z" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/>'+butt(35,44,8,'#ffffff')+butt(65,44,8,'#ffffff')+'<path d="M35 82 q15-10 30 0" fill="none" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/>',
+ horns:'<path d="M28 40 Q12 22 19 6 Q34 17 38 34Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/><path d="M72 40 Q88 22 81 6 Q66 17 62 34Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3"/>'+butt(50,60,24,b)+'<path d="M78 76 q14 2 10 14 l-12-4Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>',
+ tower:poop(50,66,1.05,a)+poop(50,42,.82,b)+poop(50,22,.58,a)+'<path d="M14 18 l9 10 M86 14 l-9 12" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/>'+fart(66,80,.6,b),
+ star:'<path d="M50 8 L60 38 L91 38 L66 56 L75 88 L50 69 L25 88 L34 56 L9 38 L40 38Z" fill="'+a+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>'+butt(50,54,13,b)+fart(70,84,.55,b),
+ moon2:butt(50,52,29,a)+spark(16,20,b)+spark(84,26,b)+spark(80,82,b)+'<circle cx="20" cy="80" r="4" fill="'+b+'"/>',
+ sun:'<g stroke="'+b+'" stroke-width="6" stroke-linecap="round"><path d="M50 4v12M50 84v12M4 50h12M84 50h12M17 17l8 8M75 75l8 8M83 17l-8 8M25 75l-8 8"/></g>'+butt(50,50,23,a),
+ trumpet:butt(34,52,20,a)+'<path d="M52 44 L84 30 L84 66 L52 58Z" fill="'+b+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/><ellipse cx="86" cy="48" rx="7" ry="19" fill="'+b+'" stroke="'+ink+'" stroke-width="3"/>'+fart(58,76,.6,b),
+ globe:butt(50,50,28,a)+'<ellipse cx="50" cy="50" rx="14" ry="28" fill="none" stroke="'+b+'" stroke-width="4"/><path d="M24 38h52M24 62h52" stroke="'+b+'" stroke-width="4" fill="none"/>'+spark(84,16,b)
+ };
+ return s[m]||s.star;
+}
+function cardSVG(card,seed){
+ var c=card.c,dots="";
+ for(var i=0;i<14;i++){var x=(seed*37+i*53)%100,y=(seed*61+i*29)%160;
+  dots+='<circle cx="'+x+'" cy="'+y+'" r="'+(2+(i%3))+'" fill="#ffffff" opacity=".35"/>';}
+ return '<svg viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+card.n+'">'
+ +'<rect width="100" height="160" fill="'+c[0]+'"/>'+dots
+ +'<path d="M-10 128 Q25 108 50 128 T110 128 V170 H-10Z" fill="'+c[2]+'" opacity=".55"/>'
+ +'<path d="M-10 142 Q25 124 50 142 T110 142 V170 H-10Z" fill="'+c[1]+'" opacity=".6"/>'
+ +'<circle cx="84" cy="20" r="13" fill="'+c[1]+'" opacity=".8"/>'
+ +'<g transform="translate(8,26) scale(.84)">'+motif(card.m,c)+'</g>'
+ +'<rect x="5" y="5" width="90" height="150" rx="10" fill="none" stroke="#2b1230" stroke-width="2.5" opacity=".65"/>'
+ +'</svg>';
+}
+
+
+/* カードごとのひとこと下ネタ（鑑定文に散らす） */
+var JOKES=[
+"崖っぷちでも、おしりだけは守って。",
+"魔法の呪文は「ぷすっ」です。声に出すと効きます。",
+"秘密は、おならみたいに漏れやすいものです。",
+"たっぷり実るのは、おっぱい女王の祝福です。",
+"おしり大王の椅子は、誰にも譲らないで。",
+"説教の合間のおならは、場を和ませます。",
+"ドキドキしすぎて、おならが出たら本気の証拠です。",
+"おしりに火がついたら、ブレーキも忘れずに。",
+"ぎゅっとハグすれば、大抵の敵は味方になります。",
+"トイレの仙人は、今日も静かに考えています。",
+"まわるうんちは、金色に光ることがあります。",
+"おしり裁判官は、嘘を見抜きます。座り心地で。",
+"逆さまおしりは、見方を変える合図です。",
+"流れるうんちに、未練はありません。",
+"まぜまぜ職人の味付けは、ほどほどが一番です。",
+"エロい誘惑は、甘い匂いがします。深呼吸を。",
+"うんちタワーは、倒れてもまた積めます。",
+"きらきらおなら星に、願いを届けましょう。",
+"まんまるおしり月は、今夜も丸く収まります。",
+"ぷりぷり太陽は、今日も絶好調です。",
+"目覚めのおならは、再出発のファンファーレです。",
+"完全体おしりは、全部丸く収める力を持ちます。"];
+/* カードごとのラッキーアイテム（パステルカラーのおしり） */
+var LUCKY=[
+"パステルイエローのおしり帽子","ミント色のおしり型魔法ステッキ","ラベンダー色のおしりクッション",
+"パステルピンクのおしりポーチ","ピーチ色のおしり型王冠","クリーム色のおしり雲ストラップ",
+"さくら色のおしりハートブローチ","水色のおしり型ミニカー","パステルオレンジのおしり抱き枕",
+"そら色のおしり型ランタン","金色に光るパステルおしりキーホルダー","白と水色のおしり天秤チャーム",
+"ミント色の逆さまおしりストラップ","パステルブルーのおしり型水鉄砲","若草色のおしりマグカップ",
+"ラベンダー色のおしり型しっぽチャーム","パステルブラウンのおしりタワー置物","星空色のおしり型星チャーム",
+"月色のパステルおしりクッション","ひまわり色のおしり型サングラス","クリーム色のおしり型ラッパ",
+"パステルカラーの完全体おしり置物"];
+var PASTEL=[["#ffd6e8","#ffb3cd"],["#c8f4e3","#8fe3c0"],["#e6dcff","#c3aef5"],["#cfeaff","#9fd3f5"],["#ffe3c8","#ffc48f"],["#fff3b8","#ffe066"]];
+function oshiriSVG(i){
+ var c=PASTEL[i%PASTEL.length],ink="#2b1230";
+ return '<svg viewBox="0 0 120 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="パステルカラーのおしり">'
+ +'<circle cx="42" cy="56" r="30" fill="'+c[0]+'" stroke="'+ink+'" stroke-width="3.5"/>'
+ +'<circle cx="78" cy="56" r="30" fill="'+c[0]+'" stroke="'+ink+'" stroke-width="3.5"/>'
+ +'<path d="M60 32 Q55 56 60 80" fill="none" stroke="'+ink+'" stroke-width="3.5" stroke-linecap="round"/>'
+ +'<ellipse cx="34" cy="50" rx="8" ry="5.5" fill="#ff8fab" opacity=".85"/>'
+ +'<ellipse cx="86" cy="50" rx="8" ry="5.5" fill="#ff8fab" opacity=".85"/>'
+ +'<path d="M60 24 l-15-11 q-4 14 7 17Z M60 24 l15-11 q4 14-7 17Z" fill="'+c[1]+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>'
+ +'<circle cx="60" cy="25" r="6" fill="'+c[1]+'" stroke="'+ink+'" stroke-width="3"/>'
+ +'<path d="M14 18 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2Z" fill="'+c[1]+'"/>'
+ +'<path d="M104 12 l1.6 5 5 1.6 -5 1.6 -1.6 5 -1.6-5 -5-1.6 5-1.6Z" fill="'+c[1]+'"/>'
+ +'</svg>';
+}
+
+/* ===== 状態と画面遷移 ===== */
+var state={mode:1,genre:null,picks:[],deck:[]};
+function show(id){
+ document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id);});
+ document.body.classList.toggle("scroll",id==="s-result");
+ window.scrollTo(0,0);
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function chooseThen(el,fn){
+ var sib=el.parentElement.children;
+ for(var i=0;i<sib.length;i++) if(sib[i]!==el) sib[i].classList.add("dim");
+ setTimeout(function(){for(var i=0;i<sib.length;i++)sib[i].classList.remove("dim");fn();},380);
+}
+document.querySelectorAll("[data-mode]").forEach(function(b){
+ b.addEventListener("click",function(){state.mode=+b.dataset.mode;chooseThen(b,function(){show("s-genre");});});
+});
+document.querySelectorAll("[data-genre]").forEach(function(b){
+ b.addEventListener("click",function(){state.genre=b.dataset.genre;chooseThen(b,startPick);});
+});
+document.querySelectorAll("[data-back]").forEach(function(b){
+ b.addEventListener("click",function(){show(b.dataset.back);});
+});
+/* ヒーローの見本カード */
+(function(){var idx=shuffle([5,6,16,19,21,3]).slice(0,3);
+ document.getElementById("heroArt").innerHTML=idx.map(function(i){
+  return '<div class="mini">'+cardSVG(CARDS[i],i+3)+'</div>';}).join("");})();
+
+function positions(){return state.mode===1?POS1:POS3;}
+function startPick(){
+ state.picks=[];
+ state.deck=shuffle(CARDS.map(function(_,i){return i;}));
+ renderSlots();renderDeck();show("s-pick");
+}
+function renderSlots(){
+ var pos=positions(),cur=state.picks.length;
+ document.getElementById("slots").innerHTML=pos.map(function(p,i){
+  var cls=i<cur?"filled":(i===cur?"now":"");
+  var inner=i<cur?"🍑":"？";
+  return '<div class="slot '+cls+'"><div class="box">'+inner+'</div><div class="lab">'+p+'</div></div>';
+ }).join("");
+ var q=document.getElementById("pickQ");
+ if(cur<pos.length) q.innerHTML=(state.mode===1?"直感で":"<b>"+pos[cur]+"</b>のカードを")+" 1枚選んで";
+}
+function renderDeck(){
+ var deck=document.getElementById("deck");deck.innerHTML="";
+ for(var i=0;i<18;i++){
+  var b=document.createElement("button");b.className="dcard";b.textContent=(i%3===1?"🍑":"💩");b.setAttribute("aria-label","裏向きのカード");
+  b.addEventListener("click",function(ev){pick(ev.currentTarget);});
+  deck.appendChild(b);
+ }
+}
+function pick(el){
+ if(el.classList.contains("picked"))return;
+ el.classList.add("picked");
+ var idx=state.deck[state.picks.length];
+ state.picks.push({card:idx,rev:Math.random()<0.3});
+ renderSlots();
+ if(state.picks.length>=positions().length) setTimeout(suspense,550);
+}
+function suspense(){
+ var pos=positions();
+ document.getElementById("susCards").innerHTML=pos.map(function(_,i){return '<div class="sus-card">'+(i%2?'🍑':'💩')+'</div>';}).join("");
+ show("s-sus");
+ var t=document.getElementById("susText"),i=0;
+ t.textContent=SUS[0];
+ var iv=setInterval(function(){i++;if(i<SUS.length)t.textContent=SUS[i];},750);
+ setTimeout(function(){clearInterval(iv);result();},750*SUS.length+350);
+}
+function result(){
+ var g=GENRES[state.genre],pos=positions();
+ document.getElementById("resGenre").textContent=g.icon+" "+g.label+" "+(state.mode===1?"1枚引き":"3枚引き");
+ document.getElementById("resTitle").textContent="鑑定結果が出ました💨";
+ document.getElementById("resCards").innerHTML=state.picks.map(function(p,i){
+  var c=CARDS[p.card];
+  return '<div class="rcard'+(p.rev?" rev":"")+'"><div class="inner">'
+   +'<div class="side backside">🍑</div><div class="side front">'+cardSVG(c,p.card+5)+'</div></div>'
+   +'<div class="pos">'+pos[i]+'</div><div class="nm">'+c.n+'</div>'
+   +'<div class="ori">'+c.o+'・'+(p.rev?"逆位置":"正位置")+'</div></div>';
+ }).join("");
+ document.getElementById("resReadings").innerHTML=state.picks.map(function(p,i){
+  var c=CARDS[p.card],lines=p.rev?c.rev:c.up;
+  return '<div class="reading"><h3><span class="tag">'+pos[i]+'</span>'+c.n+'（'+(p.rev?"逆位置":"正位置")+'）</h3>'
+   +'<div class="kw">キーワード：'+c.kw+'</div>'
+   +'<p>'+g.lens[state.mode===1?0:i]+'</p>'
+   +lines.map(function(l){return '<p>'+l+'</p>';}).join("")
+   +'<div class="joke">💨 ひとこと：'+JOKES[p.card]+'</div>'
+   +'<div class="adv">💡 '+c.adv+'</div></div>';
+ }).join("");
+ var last=CARDS[state.picks[state.picks.length-1].card];
+ var totalText=g.total+" 最後に「"+last.n+"」が出たので、"+last.adv;
+ document.getElementById("resTotal").innerHTML="<h3>💩 まとめ</h3><p>"+totalText+"</p>";
+ document.getElementById("resLucky").innerHTML="<h3>🍑 ラッキーアイテム</h3>"
+  +'<div class="sub">パステルカラーのおしりが、運を運んできます</div>'
+  +'<div class="lucky-items">'
+  +state.picks.map(function(p,i){
+     return '<div class="lucky-item">'+oshiriSVG(p.card)
+      +'<div><span class="pos-tag">'+pos[i]+'のカード</span></div>'
+      +'<div class="item-name">'+LUCKY[p.card]+'</div></div>';
+   }).join("")
+  +'</div>';
+ /* シェア文 */
+ var share="【タロット占い】"+g.label+"を占いました\n"
+  +state.picks.map(function(p,i){var c=CARDS[p.card];
+    return pos[i]+"："+c.n+"（"+c.o+"・"+(p.rev?"逆位置":"正位置")+"）";}).join("\n")
+  +"\n"+totalText
+  +"\n🍑 ラッキーアイテム："+state.picks.map(function(p){return LUCKY[p.card];}).join("／");
+ document.getElementById("shareLine").href="https://line.me/R/msg/text/?"+encodeURIComponent(share);
+ document.getElementById("shareCopy").onclick=function(){
+   function done(){var t=document.getElementById("toast");t.classList.add("show");
+     setTimeout(function(){t.classList.remove("show");},1800);}
+   if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(share).then(done,function(){fallback();});
+   }else fallback();
+   function fallback(){var ta=document.createElement("textarea");ta.value=share;
+     document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}
+     document.body.removeChild(ta);done();}
+ };
+ show("s-result");
+ var cards=document.querySelectorAll(".rcard");
+ cards.forEach(function(el,i){setTimeout(function(){el.classList.add("flip");},350+i*450);});
+}
+document.getElementById("again").addEventListener("click",function(){show("s-mode");});
+</script>
+</body>
+</html>
