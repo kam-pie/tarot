@@ -124,17 +124,16 @@ h1.logo{font-size:clamp(38px,11vw,54px);font-weight:800;margin:6vh 0 2px;text-al
 
   <!-- 引き方 -->
   <section class="screen on" id="s-mode">
-    <h1 class="logo">下ネタ<br>タロット</h1>
-    <p class="logo-sub">うんちも運も、ついてる</p>
+    <h1 class="logo">タロット占い</h1>
     <div class="hero-art" id="heroArt"></div>
     <div class="choices">
       <button class="choice" data-mode="1">
         <span class="faces"><span class="face">?</span></span>
-        <span class="t">1枚引き</span><span class="s">今日の運勢を<br>ぷすっと占う</span>
+        <span class="t">1枚引き</span>
       </button>
       <button class="choice" data-mode="3">
         <span class="faces"><span class="face">?</span><span class="face">?</span><span class="face">?</span></span>
-        <span class="t">3枚引き</span><span class="s">現状・障害・未来を<br>おしりまで占う</span>
+        <span class="t">3枚引き</span>
       </button>
     </div>
   </section>
@@ -144,10 +143,10 @@ h1.logo{font-size:clamp(38px,11vw,54px);font-weight:800;margin:6vh 0 2px;text-al
     <button class="back" data-back="s-mode" aria-label="戻る">‹</button>
     <div class="big-q">何を占う？</div>
     <div class="genres">
-      <button class="genre" data-genre="work" style="background:#17bebb"><span class="icon">💼</span><span class="t">仕事</span><span class="s">上司のおしり事情も</span></button>
-      <button class="genre" data-genre="love" style="background:#ff5d8f"><span class="icon">💘</span><span class="t">恋愛</span><span class="s">あの人のドキドキも</span></button>
-      <button class="genre" data-genre="money" style="background:#f4a259"><span class="icon">💰</span><span class="t">金運</span><span class="s">お金も流れる、うんちも流れる</span></button>
-      <button class="genre" data-genre="all" style="background:#6c3fd4"><span class="icon">🔮</span><span class="t">総合運</span><span class="s">頭からおしりまで全部</span></button>
+      <button class="genre" data-genre="work" style="background:#17bebb"><span class="t">仕事</span><span class="s">上司のおしり事情も</span></button>
+      <button class="genre" data-genre="love" style="background:#ff5d8f"><span class="t">恋愛</span><span class="s">あの人のドキドキも</span></button>
+      <button class="genre" data-genre="money" style="background:#f4a259"><span class="t">金運</span><span class="s">お金も流れる、うんちも流れる</span></button>
+      <button class="genre" data-genre="all" style="background:#6c3fd4"><span class="t">総合運</span><span class="s">頭からおしりまで全部</span></button>
     </div>
   </section>
 
@@ -162,7 +161,6 @@ h1.logo{font-size:clamp(38px,11vw,54px);font-weight:800;margin:6vh 0 2px;text-al
   <!-- 演出 -->
   <section class="screen suspense" id="s-sus">
     <div class="sus-cards" id="susCards"></div>
-    <div class="poof">💨 💨 💨</div>
   </section>
 
   <!-- 結果 -->
@@ -274,13 +272,13 @@ var CARDS=[
  rev:["あと一歩のところで、足踏みしています。","仕上げを急ぐと、粗が出ます。","最後の確認を、丁寧にやってください。"],
  adv:"完成したら、ちゃんと自分を祝ってください。"}
 ];
-var GENRES={work:{label:"仕事運",icon:"💼",
+var GENRES={work:{label:"仕事運",
   total:"仕事運は、笑える余裕がある人ほど強くなります。緊張したら、おしりをぎゅっと締めて深呼吸。"},
- love:{label:"恋愛運",icon:"💘",
+ love:{label:"恋愛運",
   total:"恋愛運は、素直な人ほど味方につきます。好きな人の前でおならが出たら、それは心が開いた証拠です。"},
- money:{label:"金運",icon:"💰",
+ money:{label:"金運",
   total:"金運は、笑って使える人のところに集まります。金運（うんこ運）も上々です。"},
- all:{label:"総合運",icon:"🔮",
+ all:{label:"総合運",
   total:"総合運は、肩の力を抜いた人ほど上がります。おしりの力も、ほどほどに抜いてください。"}};
 var POS1=["今日の一枚"],POS3=["現状","障害","未来"];
 
@@ -406,7 +404,7 @@ function renderSlots(){
  var pos=positions(),cur=state.picks.length;
  document.getElementById("slots").innerHTML=pos.map(function(p,i){
   var cls=i<cur?"filled":(i===cur?"now":"");
-  var inner=i<cur?"🍑":"？";
+  var inner="？";
   return '<div class="slot '+cls+'"><div class="box">'+inner+'</div><div class="lab">'+p+'</div></div>';
  }).join("");
  var q=document.getElementById("pickQ");
@@ -415,7 +413,7 @@ function renderSlots(){
 function renderDeck(){
  var deck=document.getElementById("deck");deck.innerHTML="";
  for(var i=0;i<18;i++){
-  var b=document.createElement("button");b.className="dcard";b.textContent=(i%3===1?"🍑":"💩");b.setAttribute("aria-label","裏向きのカード");
+  var b=document.createElement("button");b.className="dcard";b.textContent="？";b.setAttribute("aria-label","裏向きのカード");
   b.addEventListener("click",function(ev){pick(ev.currentTarget);});
   deck.appendChild(b);
  }
@@ -430,7 +428,7 @@ function pick(el){
 }
 function suspense(){
  var pos=positions();
- document.getElementById("susCards").innerHTML=pos.map(function(_,i){return '<div class="sus-card">'+(i%2?'🍑':'💩')+'</div>';}).join("");
+ document.getElementById("susCards").innerHTML=pos.map(function(_,i){return '<div class="sus-card">？</div>';}).join("");
  var sus=document.getElementById("s-sus");
  sus.classList.remove("peak");
  show("s-sus");
@@ -440,11 +438,11 @@ function suspense(){
 function result(){
  var g=GENRES[state.genre],pos=positions();
  document.getElementById("resGenre").textContent=g.icon+" "+g.label+" "+(state.mode===1?"1枚引き":"3枚引き");
- document.getElementById("resTitle").textContent="鑑定結果が出ました💨";
+ document.getElementById("resTitle").textContent="鑑定結果が出ました";
  document.getElementById("resCards").innerHTML=state.picks.map(function(p,i){
   var c=CARDS[p.card];
   return '<div class="rcard'+(p.rev?" rev":"")+'"><div class="inner">'
-   +'<div class="side backside">🍑</div><div class="side front">'+cardSVG(c,p.card+5)+'</div></div>'
+   +'<div class="side backside">？</div><div class="side front">'+cardSVG(c,p.card+5)+'</div></div>'
    +'<div class="pos">'+pos[i]+'</div><div class="nm">'+c.n+'</div>'
    +'<div class="ori">'+c.o+'・'+(p.rev?"逆位置":"正位置")+'</div></div>';
  }).join("");
@@ -453,12 +451,12 @@ function result(){
   return '<div class="reading"><h3><span class="tag">'+pos[i]+'</span>'+c.n+'（'+(p.rev?"逆位置":"正位置")+'）</h3>'
    +'<div class="kw">キーワード：'+c.kw+'</div>'
    +lines.map(function(l){return '<p>'+l+'</p>';}).join("")
-   +'<div class="joke">💨 ひとこと：'+JOKES[p.card]+'</div>'
-   +'<div class="adv">💡 '+c.adv+'</div></div>';
+   +'<div class="joke">ひとこと：'+JOKES[p.card]+'</div>'
+   +'<div class="adv">'+c.adv+'</div></div>';
  }).join("");
  var last=CARDS[state.picks[state.picks.length-1].card];
  var totalText=g.total+" 最後に「"+last.n+"」が出たので、"+last.adv;
- document.getElementById("resTotal").innerHTML="<h3>💩 まとめ</h3><p>"+totalText+"</p>";
+ document.getElementById("resTotal").innerHTML="<h3>まとめ</h3><p>"+totalText+"</p>";
  /* シェア文 */
  var share="【タロット占い】"+g.label+"を占いました\n"
   +state.picks.map(function(p,i){var c=CARDS[p.card];
